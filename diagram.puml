@@ -1,0 +1,28 @@
+@startuml NexusCore
+!theme plain
+skinparam componentStyle rectangle
+
+title Nexus Core
+
+actor "Usuários\n(Empresas / Jurídico / Empreiteiras)" as User
+
+component "Interface de Gestão\n(Web / Dashboard)" as UI
+
+component "Contract Intake\n(Upload do contrato .pdf)" as CI
+
+component "LLM" as AI
+
+note right of AI
+Extração dos compromissos
+endnote
+
+database "Contract Store" as DB1
+
+User --> UI
+UI --> CI
+
+CI --> AI
+
+AI --> DB1
+
+@enduml
