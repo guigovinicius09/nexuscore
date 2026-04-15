@@ -1,0 +1,48 @@
+services:
+  # 1. Database Service
+  db:
+    image: mysql:8.0
+    container_name: nexuscore_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: nexuscore_db
+      MYSQL_USER: nexus_user
+      MYSQL_PASSWORD: nexus_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql # Persistence: data does not disappear if the container crashes
+
+  # 2. Backend Service (Python/FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nexuscore_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=mysql+pymysql://nexus_user:nexus_password@db:3306/nexuscore_db
+    volumes:
+      - ./backend:/app # Mapping the local folder to the container (allows Hot Reload)
+    depends_on:
+      - db # Ensures the database starts before the backend
+
+  # 3. Frontend Service (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: nexuscore_frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app # Allows Hot Reload of Next.js
+      - /app/node_modules # Prevents the local node_modules folder from overwriting the container's
+    depends_on:
+      - backend # Ensures the backend starts before the frontend
+
+# Declaration of the named volume for the database
+volumes:
+  db_data:

@@ -1,0 +1,20 @@
+# Using an official Node image, lightweight version (alpine)
+FROM node:24-alpine
+
+# Set the working directory
+WORKDIR /app
+
+# Copy package configuration files
+COPY package*.json ./
+
+# Install frontend dependencies
+RUN npm install
+
+# Copy the rest of the project
+COPY . .
+
+# Expose the default port for Next.js
+EXPOSE 3000
+
+# Command to run in development mode (hot reload)
+CMD ["npm", "run", "dev"]
